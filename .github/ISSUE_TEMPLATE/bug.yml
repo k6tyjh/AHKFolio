@@ -1,0 +1,26 @@
+name: Bug report / 错误反馈
+description: Report unintended behavior without sharing personal files.
+body:
+  - type: markdown
+    attributes:
+      value: For suspected vulnerabilities, follow SECURITY.md. Do not attach unredacted logs or work scripts.
+  - type: input
+    id: versions
+    attributes:
+      label: AHKFolio / Windows / AutoHotkey versions
+      placeholder: e.g. 0.1.3 / Windows 11 x64 / AHK v2.x
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 操作步骤
+      description: Use a small, trusted sample. Include display scaling for overlay issues.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / 预期与实际结果
+    validations:
+      required: true

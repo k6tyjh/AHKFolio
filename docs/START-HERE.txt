@@ -1,0 +1,17 @@
+AHKFolio | Windows x64
+
+1. Install the .NET 10 Windows Desktop Runtime (x64) and AutoHotkey v2
+   from their official Microsoft and AutoHotkey distribution sites.
+2. Extract the entire ZIP to a folder. Do not launch the EXE inside the ZIP.
+3. Run AHKFolio.exe as a normal user. Import only scripts you trust.
+
+The app is unsigned. Compare the SHA-256 of the ZIP with the matching
+.sha256 file provided alongside the package before extracting.
+Do not disable endpoint protection or grant administrator rights to run it.
+
+首次使用：安装上述两个运行环境，将整个 ZIP 解压后双击 AHKFolio.exe。
+请勿只复制 EXE。脚本库初始为空；导入不会运行脚本。
+
+Source documentation: README.md and README.zh-CN.md in the source tree.
+Original author: k6tyjh. Project license: LICENSE (MIT).
+Icon notices: UI/Assets/Lucide-LICENSE.txt

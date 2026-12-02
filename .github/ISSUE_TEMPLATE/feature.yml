@@ -1,0 +1,15 @@
+name: Feature request / 功能建议
+description: Describe a task you cannot complete easily today.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Desired behavior and any workaround / 期望行为与现有做法
+    validations:
+      required: true

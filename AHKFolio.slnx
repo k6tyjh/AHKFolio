@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/AHKFolio.Core/AHKFolio.Core.csproj" />
+  <Project Path="src/AHKFolio.Desktop/AHKFolio.Desktop.csproj" />
+  <Project Path="tests/AHKFolio.Tests/AHKFolio.Tests.csproj" />
+</Solution>

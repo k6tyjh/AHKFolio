@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AHKFolio</AssemblyName>
+    <ApplicationIcon>UI/Assets/AHKFolio.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../AHKFolio.Core/AHKFolio.Core.csproj" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="AHKFolio.Tests" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="UI/Assets/*.png" /><None Update="UI/Assets/Lucide-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>

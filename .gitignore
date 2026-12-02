@@ -1,0 +1,17 @@
+artifacts/
+**/bin/
+**/obj/
+.vs/
+*.user
+
+# Local settings, user script data, logs, and credentials
+.env
+.env.*
+workspace.json
+workspace.json.bak
+*.log
+*.pfx
+*.p12
+*.pem
+*.key
+*.ahk
