@@ -8,7 +8,7 @@ body:
     id: versions
     attributes:
       label: AHKFolio / Windows / AutoHotkey versions
-      placeholder: e.g. 0.1.3 / Windows 11 x64 / AHK v2.x
+      placeholder: AHKFolio <version> / Windows 11 x64 / AutoHotkey v2.<version>
     validations:
       required: true
   - type: textarea

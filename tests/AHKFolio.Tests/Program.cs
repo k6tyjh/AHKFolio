@@ -52,8 +52,10 @@ internal static class Program
             Test("file encoding, newlines, external edits and create-new guard", FilesTest);
             Test("configuration recovery and invalid configuration protection", ConfigTest);
             Test("first launch isolates the AHKFolio workspace", WorkspaceIsolationTest);
+            Test("relocation validates the target before changing the workspace or draft", RelocationTest);
             if (args.Contains("--windows"))
             {
+                Test("long script accepts typed input, saves and reopens intact", LongEditorTest);
                 Test("Win32 conflict, release, WM_HOTKEY delivery", NativeTest);
                 Test("real AHK v2, Chinese filename and working directory", RuntimeTest);
                 Test("desktop list, secondary editor, overlay no-activate and hit testing", () => WindowTest(args));
@@ -273,6 +275,57 @@ internal static class Program
         }
         Exercise(false);
         Exercise(true);
+    }
+    static void RelocationTest()
+    {
+        var config = new ConfigStore(Path.Combine(root, "relocate-config"));
+        using var manager = new Manager(config);
+        string original = Path.Combine(root, "original.ahk"), moved = Path.Combine(root, "moved.AHK");
+        string listed = Path.Combine(root, "listed.ahk"), text = Path.Combine(root, "notes.txt");
+        ScriptFile.Create(original);
+        ScriptFile.Create(listed);
+        File.WriteAllText(text, "notes");
+        manager.Import(listed);
+        manager.Import(original);
+        var entry = manager.Data.Scripts.Single(s => s.Path == original);
+        var draft = (ScriptFile.Load(original), "; unsaved");
+        manager.Drafts[entry.Id] = draft;
+        File.Move(original, moved);
+
+        foreach (var target in new[] { text, original, listed })
+        {
+            Throws<IOException>(() => manager.Relocate(entry, target));
+            Check(manager.Data.Scripts.Contains(entry) && config.Load(out _).Scripts.Contains(entry), "invalid relocation changed the entry");
+            Check(manager.Drafts.TryGetValue(entry.Id, out var kept) && kept == draft, "invalid relocation discarded the draft");
+        }
+        Check(manager.Blocker(entry with { Path = text }) == "不是 .ahk 脚本", "non-script listed as runnable");
+        manager.Relocate(entry, Path.Combine(root, ".", "moved.AHK"));
+        Check(config.Load(out _).Scripts.Contains(entry with { Path = moved }), "valid relocation did not persist a normalized path");
+        Check(!manager.Drafts.ContainsKey(entry.Id), "old draft retained after successful relocation");
+    }
+    static void LongEditorTest()
+    {
+        using var manager = new Manager(new ConfigStore(Path.Combine(root, "long-editor-config")));
+        string path = Path.Combine(root, "long.ahk");
+        string initial = string.Concat(Enumerable.Repeat(";1234567890123\r\n", 2047)) + new string(';', 15);
+        Check(initial.Length == 32767, "fixture must start at the former edit limit");
+        File.WriteAllText(path, initial);
+        manager.Import(path);
+        var entry = manager.Data.Scripts.Single();
+        using (var editor = new Editor(manager, entry))
+        {
+            editor.Show();
+            var source = Tree(editor).OfType<TextBox>().Single(t => t.Multiline);
+            source.Select(source.TextLength, 0);
+            const uint WM_CHAR = 0x0102;
+            Check(PostMessage(source.Handle, WM_CHAR, 'x', 1), "could not post input to the test editor");
+            Application.DoEvents();
+            Check(source.Text == initial + "x", "input at the former edit limit was lost");
+            Tree(editor).OfType<Button>().Single(b => b.Text == "保存并返回").PerformClick();
+        }
+        Check(File.ReadAllText(path) == initial + "x", "saved long script changed or was truncated");
+        using var reopened = new Editor(manager, entry);
+        Check(Tree(reopened).OfType<TextBox>().Single(t => t.Multiline).Text == initial + "x", "reopened long script differs from disk");
     }
     static void WindowTest(string[] args)
     {

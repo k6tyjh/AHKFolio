@@ -268,7 +268,7 @@ internal sealed class MainWindow : Form
         if (model.Keys.Error(s.Id) != null)
             Add(menu, "重试注册", () => model.Bind(s, s.Key, true));
         Add(menu, "导出副本", () => Export(s), "Download");
-        if (!File.Exists(s.Path))
+        if (Manager.ScriptPathProblem(s.Path) != null)
             Add(menu, "重新定位文件", () => Relocate(s));
         menu.Items.Add(new ToolStripSeparator());
         Add(menu, "从列表移除", () => { if (Confirm("仅移除列表项和本次草稿，保留原文件？")) model.Remove(s); }, "Trash2");

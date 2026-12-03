@@ -6,7 +6,7 @@ namespace AHKFolio.Desktop.UI;
 
 internal sealed class Editor : Form
 {
-    private readonly TextBox source = new() { Multiline = true, AcceptsTab = true, AcceptsReturn = true, WordWrap = false, ScrollBars = ScrollBars.Both, Dock = DockStyle.Fill, Font = new("Consolas", 12), BackColor = Color.FromArgb(33, 40, 36), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+    private readonly TextBox source = new() { Multiline = true, MaxLength = int.MaxValue, AcceptsTab = true, AcceptsReturn = true, WordWrap = false, ScrollBars = ScrollBars.Both, Dock = DockStyle.Fill, Font = new("Consolas", 12), BackColor = Color.FromArgb(33, 40, 36), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
     readonly Manager manager; readonly Entry entry; ScriptFile file; readonly Label status = Theme.Label("");
     bool Dirty => source.Text != file.Text.ReplaceLineEndings("\r\n");
     public Editor(Manager manager, Entry entry)

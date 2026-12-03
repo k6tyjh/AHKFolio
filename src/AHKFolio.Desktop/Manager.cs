@@ -43,7 +43,9 @@ public sealed class Manager : IDisposable
         reaper.Start();
         Log(note.Length > 0 ? note : "工作区就绪");
     }
-    public string? Blocker(Entry s) => !File.Exists(s.Path) ? "文件缺失" : !File.Exists(Interpreter) ? "未找到 AHK v2" : null;
+    internal static string? ScriptPathProblem(string path) => !File.Exists(path) ? "文件缺失"
+        : !Path.GetExtension(path).Equals(".ahk", StringComparison.OrdinalIgnoreCase) ? "不是 .ahk 脚本" : null;
+    public string? Blocker(Entry s) => ScriptPathProblem(s.Path) ?? (!File.Exists(Interpreter) ? "未找到 AHK v2" : null);
     public IEnumerable<Entry> Available() => Data.Scripts.Where(s => Keys.Active(s.Id) != null && Blocker(s) == null);
     public void Log(string message)
     {
@@ -78,13 +80,18 @@ public sealed class Manager : IDisposable
         if (problem != null)
             throw new InvalidOperationException(problem + (Keys.Active(s.Id) != null ? "；原绑定仍有效。" : ""));
     }
-    public void Import(string path)
+    private string ValidateScriptPath(string path, Guid? exceptId = null)
     {
         path = Path.GetFullPath(path);
-        if (!File.Exists(path) || !path.EndsWith(".ahk", StringComparison.OrdinalIgnoreCase))
-            throw new IOException("请选择存在的 .ahk 文件。");
-        if (Data.Scripts.Any(s => s.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
+        if (ScriptPathProblem(path) is string problem)
+            throw new IOException($"{problem}，请选择存在的 .ahk 文件。");
+        if (Data.Scripts.Any(s => s.Id != exceptId && s.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
             throw new IOException("该脚本已在列表内。");
+        return path;
+    }
+    public void Import(string path)
+    {
+        path = ValidateScriptPath(path);
         Commit(Data with
         {
             Scripts = [new(Guid.NewGuid(), path), .. Data.Scripts]
@@ -109,8 +116,7 @@ public sealed class Manager : IDisposable
     }
     public void Relocate(Entry s, string path)
     {
-        if (Data.Scripts.Any(x => x.Id != s.Id && x.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
-            throw new IOException("该文件已在列表内。");
+        path = ValidateScriptPath(path, s.Id);
         Replace(s with
         {
             Path = path
